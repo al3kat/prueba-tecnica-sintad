@@ -1,7 +1,6 @@
 package pe.sintad.aletest.service;
+import pe.sintad.aletest.dto.request.ProveedorRequest;
+import pe.sintad.aletest.dto.response.ProveedorResponse;
 
-import org.springframework.stereotype.Service;
-
-@Service
-public class ProveedorService {
+public interface ProveedorService extends BaseService<ProveedorRequest, ProveedorResponse> {
 }
