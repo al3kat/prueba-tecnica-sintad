@@ -1,7 +1,6 @@
 package pe.sintad.aletest.service;
+import pe.sintad.aletest.dto.request.CategoriaRequest;
+import pe.sintad.aletest.dto.response.CategoriaResponse;
 
-import org.springframework.stereotype.Service;
-
-@Service
-public class CategoriaService {
+public interface CategoriaService extends BaseService<CategoriaRequest, CategoriaResponse> {
 }
