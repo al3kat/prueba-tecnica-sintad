@@ -5,12 +5,11 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import pe.sintad.aletest.dto.request.SignInRequest;
-import pe.sintad.aletest.dto.request.SignUpRequest;
-import pe.sintad.aletest.dto.response.SignInResponse;
+import pe.sintad.aletest.dto.request.SignInRequestDto;
+import pe.sintad.aletest.dto.request.SignUpRequestDto;
+import pe.sintad.aletest.dto.response.SignInResponseDto;
 import pe.sintad.aletest.entity.Usuario;
 import pe.sintad.aletest.repository.UsuarioRepository;
 import pe.sintad.aletest.security.JwtUtil;
@@ -29,7 +28,7 @@ public class AuthServiceImpl implements AuthService {
 
 
     @Override
-    public SignInResponse signin(SignInRequest request) {
+    public SignInResponseDto signin(SignInRequestDto request) {
         Authentication auth = authManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsuario(), request.getClave())
         );
@@ -38,11 +37,11 @@ public class AuthServiceImpl implements AuthService {
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-        return new SignInResponse(jwtUtil.generateToken(usuario.getUsuario(), roles));
+        return new SignInResponseDto(jwtUtil.generateToken(usuario.getUsuario(), roles));
     }
 
     @Override
-    public void signup(SignUpRequest request) {
+    public void signup(SignUpRequestDto request) {
         Usuario usuario = new Usuario();
         usuario.setUsuario(request.getUsuario());
         usuario.setClaveEncriptada(passwordEncoder.encode(request.getClave()));

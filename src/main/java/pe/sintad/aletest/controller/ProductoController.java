@@ -7,8 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import pe.sintad.aletest.dto.request.ProductoRequest;
-import pe.sintad.aletest.dto.response.ProductoResponse;
+import pe.sintad.aletest.dto.request.ProductoRequestDto;
+import pe.sintad.aletest.dto.response.ProductoResponseDto;
 import pe.sintad.aletest.service.impl.ProductoServiceImpl;
 
 import java.util.List;
@@ -22,19 +22,32 @@ public class ProductoController {
 
     @GetMapping ("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<ProductoResponse> get(@PathVariable Integer id) {
+    public ResponseEntity<ProductoResponseDto> get(@PathVariable Integer id) {
         return ResponseEntity.ok(service.get(id));
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<List<ProductoResponse>> getAll() {
+    public ResponseEntity<List<ProductoResponseDto>> getAll() {
         return ResponseEntity.ok(service.getAll());
+    }
+
+    @GetMapping("/filtro")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<List<ProductoResponseDto>> getAllFiltro(
+            @RequestParam(value = "nombre", required = false) String nombreProducto,
+            @RequestParam(value = "categoriaId", required = false) Integer categoriaId,
+            @RequestParam(value = "proveedorId", required = false) Integer proveedorId,
+            @RequestParam(value = "minPrecio", required = false) Double minPrecio,
+            @RequestParam(value = "maxPrecio", required = false) Double maxPrecio
+            ) {
+        var listaFiltrada = service.getAllFiltro(nombreProducto, categoriaId, proveedorId, minPrecio, maxPrecio);
+        return ResponseEntity.ok(listaFiltrada);
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> insert(@Valid @RequestBody ProductoRequest request) {
+    public ResponseEntity<?> insert(@Valid @RequestBody ProductoRequestDto request) {
         service.insert(request);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
@@ -42,7 +55,7 @@ public class ProductoController {
     @PutMapping ("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> update(@PathVariable Integer id,
-                                    @Valid @RequestBody ProductoRequest request) {
+                                    @Valid @RequestBody ProductoRequestDto request) {
         service.update(id, request);
         return ResponseEntity.ok().build();
     }
@@ -51,6 +64,7 @@ public class ProductoController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> delete(@PathVariable Integer id) {
         service.delete(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
+
 }

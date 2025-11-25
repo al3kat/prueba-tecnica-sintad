@@ -1,11 +1,11 @@
 package pe.sintad.aletest.service;
 
-import pe.sintad.aletest.dto.request.SignInRequest;
-import pe.sintad.aletest.dto.request.SignUpRequest;
-import pe.sintad.aletest.dto.response.SignInResponse;
+import pe.sintad.aletest.dto.request.SignInRequestDto;
+import pe.sintad.aletest.dto.request.SignUpRequestDto;
+import pe.sintad.aletest.dto.response.SignInResponseDto;
 
 public interface AuthService {
 
-    SignInResponse signin(SignInRequest request);
-    void signup(SignUpRequest request);
+    SignInResponseDto signin(SignInRequestDto request);
+    void signup(SignUpRequestDto request);
 }

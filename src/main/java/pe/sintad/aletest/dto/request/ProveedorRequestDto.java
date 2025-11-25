@@ -5,7 +5,7 @@ import lombok.Data;
 import pe.sintad.aletest.entity.Proveedor;
 
 @Data
-public class ProveedorRequest {
+public class ProveedorRequestDto {
 
     @NotBlank(message = "El nombre es obligatorio")
     private String nombre;

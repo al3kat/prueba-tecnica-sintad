@@ -1,11 +1,12 @@
 package pe.sintad.aletest.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pe.sintad.aletest.dto.request.ProveedorRequest;
-import pe.sintad.aletest.dto.response.ProveedorResponse;
+import org.springframework.transaction.annotation.Transactional;
+import pe.sintad.aletest.dto.request.ProveedorRequestDto;
+import pe.sintad.aletest.dto.response.ProveedorResponseDto;
 import pe.sintad.aletest.entity.Proveedor;
+import pe.sintad.aletest.exception.ErrorNegocioException;
 import pe.sintad.aletest.repository.ProveedorRepository;
 import pe.sintad.aletest.service.ProveedorService;
 
@@ -14,56 +15,60 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class  ProveedorServiceImpl implements ProveedorService {
 
-    private final ProveedorRepository repository;
+    private final ProveedorRepository proveedorRepository;
 
     @Override
-    public ProveedorResponse get(Integer id) {
+    public ProveedorResponseDto get(Integer id) {
         Proveedor proveedor = getProveedor(id);
 
-        return ProveedorResponse.fromEntity(proveedor);
+        return ProveedorResponseDto.fromEntity(proveedor);
     }
 
     private Proveedor getProveedor(Integer id){
-        Optional<Proveedor> proveedorOptional = repository.findById(id);
+        Optional<Proveedor> proveedorOptional = proveedorRepository.findById(id);
         if (proveedorOptional.isEmpty()){
-            throw new IllegalStateException("Proveedor no encontrado");
+            throw new ErrorNegocioException("Proveedor no encontrado");
         }
         return proveedorOptional.get();
     }
 
     @Override
-    public List<ProveedorResponse> getAll() {
-        List<Proveedor> listaProveedores = repository.findAll();
-        List<ProveedorResponse> responses = new ArrayList<>();
+    public List<ProveedorResponseDto> getAll() {
+        List<Proveedor> listaProveedores = proveedorRepository.findAll();
+        List<ProveedorResponseDto> responses = new ArrayList<>();
         for (Proveedor proveedor : listaProveedores){
-            var response = ProveedorResponse.fromEntity(proveedor);
+            var response = ProveedorResponseDto.fromEntity(proveedor);
             responses.add(response);
         }
         return responses;
     }
 
     @Override
-    public ProveedorResponse insert(ProveedorRequest request) {
+    public ProveedorResponseDto insert(ProveedorRequestDto request) {
 
         Proveedor proveedor = request.toEntity();
 
-        Proveedor proveedorSaved = repository.save(proveedor);
-        return ProveedorResponse.fromEntity(proveedorSaved);
+        Proveedor proveedorSaved = proveedorRepository.save(proveedor);
+        return ProveedorResponseDto.fromEntity(proveedorSaved);
     }
 
     @Override
-    public ProveedorResponse update(Integer id, ProveedorRequest request) {
+    public ProveedorResponseDto update(Integer id, ProveedorRequestDto request) {
         Proveedor proveedor = request.toEntity();
         proveedor.setId(id);
-        Proveedor proveedorSaved = repository.save(proveedor);
-        return ProveedorResponse.fromEntity(proveedorSaved);
+        Proveedor proveedorSaved = proveedorRepository.save(proveedor);
+        return ProveedorResponseDto.fromEntity(proveedorSaved);
     }
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        if (!proveedorRepository.existsById(id)) {
+            throw new ErrorNegocioException("El proveedor no existe");
+        }
+        proveedorRepository.deleteById(id);
     }
 }

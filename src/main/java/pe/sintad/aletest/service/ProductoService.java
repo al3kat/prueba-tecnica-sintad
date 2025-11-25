@@ -1,6 +1,9 @@
 package pe.sintad.aletest.service;
-import pe.sintad.aletest.dto.request.ProductoRequest;
-import pe.sintad.aletest.dto.response.ProductoResponse;
+import pe.sintad.aletest.dto.request.ProductoRequestDto;
+import pe.sintad.aletest.dto.response.ProductoResponseDto;
 
-public interface ProductoService extends BaseService<ProductoRequest, ProductoResponse>{
+import java.util.List;
+
+public interface ProductoService extends BaseService<ProductoRequestDto, ProductoResponseDto>{
+    List<ProductoResponseDto> getAllFiltro(String nombreProducto, Integer categoriaId, Integer proveedorId, Double minPrecio, Double maxPrecio);
 }

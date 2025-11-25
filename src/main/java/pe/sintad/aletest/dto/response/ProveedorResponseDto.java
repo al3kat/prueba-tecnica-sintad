@@ -4,12 +4,14 @@ import lombok.Data;
 import pe.sintad.aletest.entity.Proveedor;
 
 @Data
-public class ProveedorResponse {
+public class ProveedorResponseDto {
+    private Integer id;
     private String nombre;
     private String contacto;
 
-    public static ProveedorResponse fromEntity(Proveedor proveedor){
-        ProveedorResponse response = new ProveedorResponse();
+    public static ProveedorResponseDto fromEntity(Proveedor proveedor){
+        ProveedorResponseDto response = new ProveedorResponseDto();
+        response.setId(proveedor.getId());
         response.setNombre(proveedor.getNombre());
         response.setContacto(proveedor.getContacto());
         return response;

@@ -2,9 +2,11 @@ package pe.sintad.aletest.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import pe.sintad.aletest.dto.request.CategoriaRequest;
-import pe.sintad.aletest.dto.response.CategoriaResponse;
+import org.springframework.transaction.annotation.Transactional;
+import pe.sintad.aletest.dto.request.CategoriaRequestDto;
+import pe.sintad.aletest.dto.response.CategoriaResponseDto;
 import pe.sintad.aletest.entity.Categoria;
+import pe.sintad.aletest.exception.ErrorNegocioException;
 import pe.sintad.aletest.repository.CategoriaRepository;
 import pe.sintad.aletest.service.CategoriaService;
 
@@ -13,56 +15,59 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class CategoriaServiceImpl implements CategoriaService {
 
-    private final CategoriaRepository repository;
+    private final CategoriaRepository categoriaRepository;
 
     @Override
-    public CategoriaResponse get(Integer id) {
+    public CategoriaResponseDto get(Integer id) {
         Categoria categoria = getCategoria(id);
 
-        return CategoriaResponse.fromEntity(categoria);
+        return CategoriaResponseDto.fromEntity(categoria);
     }
 
     private Categoria getCategoria(Integer id) {
-        Optional<Categoria> categoriaOptional = repository.findById(id);
+        Optional<Categoria> categoriaOptional = categoriaRepository.findById(id);
         if (categoriaOptional.isEmpty()) {
-            throw new IllegalStateException("Categoria no encontrada");
+            throw new ErrorNegocioException("Categoria no encontrada");
         }
         return categoriaOptional.get();
     }
 
     @Override
-    public List<CategoriaResponse> getAll() {
-        List<Categoria> listaCategorias = repository.findAll();
-        List<CategoriaResponse> responses = new ArrayList<>();
+    public List<CategoriaResponseDto> getAll() {
+        List<Categoria> listaCategorias = categoriaRepository.findAll();
+        List<CategoriaResponseDto> responses = new ArrayList<>();
         for (Categoria categoria : listaCategorias) {
-            var response = CategoriaResponse.fromEntity(categoria);
+            var response = CategoriaResponseDto.fromEntity(categoria);
             responses.add(response);
         }
         return responses;
     }
 
     @Override
-    public CategoriaResponse insert(CategoriaRequest request) {
+    public CategoriaResponseDto insert(CategoriaRequestDto request) {
 
         Categoria categoria = request.toEntity();
-
-        Categoria categoriaSaved = repository.save(categoria);
-        return CategoriaResponse.fromEntity(categoriaSaved);
+        Categoria categoriaSaved = categoriaRepository.save(categoria);
+        return CategoriaResponseDto.fromEntity(categoriaSaved);
     }
 
     @Override
-    public CategoriaResponse update(Integer id, CategoriaRequest request) {
+    public CategoriaResponseDto update(Integer id, CategoriaRequestDto request) {
         Categoria categoria = request.toEntity();
         categoria.setId(id);
-        Categoria categoriaSaved = repository.save(categoria);
-        return CategoriaResponse.fromEntity(categoriaSaved);
+        Categoria categoriaSaved = categoriaRepository.save(categoria);
+        return CategoriaResponseDto.fromEntity(categoriaSaved);
     }
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        if (!categoriaRepository.existsById(id)) {
+            throw new ErrorNegocioException("La categoria no existe");
+        }
+        categoriaRepository.deleteById(id);
     }
 }
